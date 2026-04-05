@@ -1,18 +1,65 @@
+import '../../style.css';
 import { useState, useEffect } from 'preact/hooks';
-import { genKey, registerPublicKey, getPublicKeyForDisplay } from 'sps-common';
+import { Modal } from "../../components/Modal.jsx";
+//import { loadedScreed, privateKey, setPrivateKey, registrationToken, setRegistrationToken, changeScreed } from "../../components/ScreedFuncs.jsx";
+import { genKey, registerPublicKey, getSignedScreedObject, getPublicKeyForDisplay } from 'sps-common';
 
-export function Screed(props) {
-  const { 
-    loadedScreed, 
-    privateKey, 
-    registrationToken, 
-    setPrivateKey, 
-    setRegistrationToken,
-    clearMyScreedModal, 
-    deleteThisOpinionModal, 
-    uploadScreed, 
-    clearKey 
-  } = props;
+//const [showModal, setShowModal] = useState(false);
+//const [modalData, setModalData] = useState({title : "title", children : <div>slkdfjslkdfjsldkfj</div>});
+
+function clearMyScreedModal() {
+  var Buttons = () => (<div>
+    <button id="confirmBtn" onClick={() => {
+      changeScreed([]);
+      setShowModal(false);
+    } }>yes Clear My Screed</button>
+    <button onClick={() => setShowModal(false)}>Cancel</button></div>);
+
+  setModalData({title : "You are about to clear out your whole screed!",
+  children : <div><br/><Buttons /></div>});
+  setShowModal(true);
+}
+
+function deleteThisOpinionModal(opinion) {
+  var Buttons = () => (<div>
+    <button id="confirmBtn" onClick={() => {
+      changeScreed(loadedScreed.filter(item => item !== opinion)); // remove this opinion
+      setShowModal(false);
+    } }>remove from my screed</button>
+    <button onClick={() => setShowModal(false)}>Cancel</button></div>);
+
+  setModalData({title : "Do you want to REMOVE this opinion from your screed?",
+  children : <div><div>{opinion}</div><br/><Buttons /></div>});
+  setShowModal(true);
+}
+
+function uploadScreed() {
+  const signedObj = getSignedScreedObject(loadedScreed, privateKey);
+  if (!signedObj) return;
+  fetch(uploadServer+'/upload-screed', {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(signedObj)
+  })
+    .then(res => res.json())
+    .then(data => {
+      alert("Screed uploaded! Server response: " + JSON.stringify(data));
+    })
+    .catch(err => {
+      alert("Failed to upload screed: " + err);
+    });
+}
+
+function clearKey() {
+  setPrivateKey("nothing found in local storage"); // sets the private key hex string in the state
+  localStorage.setItem("myPrivateKeyHex", "nothing found in local storage"); // saves the private key
+  setRegistrationToken(null); // clear registration token when clearing key
+  console.log("privateKey cleared");
+}
+
+export function Screed() {
 
   return (
     <div>

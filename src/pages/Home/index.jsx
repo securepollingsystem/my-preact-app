@@ -22,35 +22,9 @@ export function Home() {
     localStorage.setItem("myScreed", JSON.stringify(newScreed)); // update local storage
   }
 
-  function addThisOpinion(opinion) { // TODO: figure out why this doesnt actually save the most recent thing
+  function addThisOpinion(opinion) {
     changeScreed([...loadedScreed, opinion]);
     setShowModal(false);
-  }
-
-  function clearMyScreedModal() {
-    var Buttons = () => (<div>
-      <button id="confirmBtn" onClick={() => {
-        changeScreed([]);
-        setShowModal(false);
-      } }>yes Clear My Screed</button>
-      <button onClick={() => setShowModal(false)}>Cancel</button></div>);
-
-    setModalData({title : "You are about to clear out your whole screed!",
-    children : <div><br/><Buttons /></div>});
-    setShowModal(true);
-  }
-
-  function deleteThisOpinionModal(opinion) {
-    var Buttons = () => (<div>
-      <button id="confirmBtn" onClick={() => {
-        changeScreed(loadedScreed.filter(item => item !== opinion)); // remove this opinion
-        setShowModal(false);
-      } }>remove from my screed</button>
-      <button onClick={() => setShowModal(false)}>Cancel</button></div>);
-
-    setModalData({title : "Do you want to REMOVE this opinion from your screed?",
-    children : <div><div>{opinion}</div><br/><Buttons /></div>});
-    setShowModal(true);
   }
 
   function bringUpAddThisModal(opinion) {
@@ -72,13 +46,6 @@ export function Home() {
       children : <div><div>{opinion}</div><br/><Buttons /></div>});
     }
     setShowModal(true);
-  }
-
-  function clearKey() {
-    setPrivateKey("nothing found in local storage"); // sets the private key hex string in the state
-    localStorage.setItem("myPrivateKeyHex", "nothing found in local storage"); // saves the private key
-    setRegistrationToken(null); // clear registration token when clearing key
-    console.log("privateKey cleared");
   }
 
   useEffect(() =>
@@ -112,24 +79,6 @@ export function Home() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [showModal]);
 
-  function uploadScreed() {
-    const signedObj = getSignedScreedObject(loadedScreed, privateKey);
-    if (!signedObj) return;
-    fetch(uploadServer+'/upload-screed', {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(signedObj)
-    })
-      .then(res => res.json())
-      .then(data => {
-        alert("Screed uploaded! Server response: " + JSON.stringify(data));
-      })
-      .catch(err => {
-        alert("Failed to upload screed: " + err);
-      });
-  }
 
   return (
     <div class="home">
