@@ -14,7 +14,7 @@ export function App() {
         <Router>
           <Route path="/" component={Home} />
           <Route path="/my_screed" component={Screed} />
-          <Route default component={NotFound} /> // thi is the 404 page in src/pages/_404.jsx
+          <Route default component={NotFound} />
         </Router>
       </main>
     </LocationProvider>
